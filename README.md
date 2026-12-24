@@ -2,7 +2,7 @@
 
 AI 桌上角色扮演遊戲（TRPG）的 GM 規則框架。讓 AI 扮演遊戲主持人（GM），帶領人類玩家（PC）進行文字冒險。
 
-目前版本：**v1.1.0**（版本紀錄見 [CHANGELOG.md](CHANGELOG.md)）
+目前版本：**v1.2.0**（版本紀錄見 [CHANGELOG.md](CHANGELOG.md)）
 
 ## 簡介
 
@@ -78,6 +78,17 @@ AI-GMoire/
 │       ├── hogwarts_1890_lorebook.json
 │       └── fantasticbeasts_lorebook.json
 │
+├── interactive_map/                 ← [選用] RPG 互動地圖 Skill，可搭配任何玩法（版本號獨立）
+│   ├── README.md
+│   ├── SKILL.md                     ← 地圖規範：原則、流程、資料格式
+│   ├── icons-preview.png            ← 圖示預覽
+│   └── references/
+│       ├── map-template.html        ← 固定的繪製引擎與資料區塊
+│       ├── map-template.txt         ← 內容與 .html 相同，供不能上傳 .html 的平台使用
+│       └── icons.md                 ← 圖示規格與 66 個地點圖示
+│
+├── Trial Results/                   ← 實測紀錄與測試步驟（互動地圖、Tethered Dice）
+│
 ├── TetheredDice-rules/              ← [實驗] Tethered Dice（偽隨機判定）版怪獸產地規則，用法同 rules，僅供測試
 │   └── fantasticbeasts_trpg_gm/
 │       ├── 怪獸產地-主規則.md        ← 含「判定協定」
@@ -125,13 +136,13 @@ AI-GMoire/
 
 **單張角色卡**：在 SillyTavern 匯入 `chub/` 底下的任一 json（例如 `hogwarts_gm_1991.json`），角色卡已內建完整規則，可以直接開始遊玩。
 
-| Chub.ai 角色卡 | Token（v1.1.0 估算） |
+| Chub.ai 角色卡 | Token（v1.2.0 估算） |
 | ---- | ---- |
 | [通用版規則AI-GMoire](https://chub.ai/characters/c821118/ai-gmoire-bbc126490de1) | 約 1,000 |
 | [霍格華茲1991 TRPG AI-GMoire](https://chub.ai/characters/c821118/huo-ge-hua-zi-1991-trpg-ai-gmoire-b1ff13bc2cea) | 約 4,000 |
 | [霍格華茲1890 TRPG AI-GMoire](https://chub.ai/characters/c821118/huo-ge-hua-zi-1890-trpg-ai-gmoire-9dd764b87d44) | 約 3,900 |
 
-> Token 為腳本粗估的常駐量，Chub 顯示值會略有出入。Chub 上的角色卡需要重新上傳才會更新為 v1.1.0。怪獸產地的角色卡尚未上傳 Chub，常駐約 4,900 token（含常駐的譯名條目約 5,200）。
+> Token 為腳本粗估的常駐量，Chub 顯示值會略有出入。Chub 上的角色卡需要重新上傳才會更新為 v1.2.0。怪獸產地的角色卡尚未上傳 Chub，常駐約 4,900 token（含常駐的譯名條目約 5,200）。
 
 **通用規則 + 世界書**：
 
@@ -140,7 +151,7 @@ AI-GMoire/
 3. 開局時使用 `rules/general_TRPG_rules/AI-TRPG-PC角色卡.md` 填寫角色設定。
 4. 開始遊玩。通用主規則每回合自動生效，世界書按關鍵字觸發。
 
-| Chub.ai 世界書 | Token（v1.1.0 估算） |
+| Chub.ai 世界書 | Token（v1.2.0 估算） |
 | ---- | ---- |
 | [霍格華茲1991 世界書](https://chub.ai/lorebooks/c821118/huo-ge-hua-zi-1991-shi-jie-shu-799d601aa072) | 約 8,500 |
 | [霍格華茲1890 世界書](https://chub.ai/lorebooks/c821118/huo-ge-hua-zi-1890-shi-jie-shu-fd24518f05ae) | 約 9,100 |
@@ -177,6 +188,16 @@ Claude 的「專案」也可以使用 Skill 版，有兩種方式：
   2. 在「專案儲存庫」加入 fork 後的 `AI-GMoire`。
   3. 在討論串告知 Claude，他會自行判斷並把 Skill 版 pull 下來使用。
 
+### 選用：互動地圖
+
+`interactive_map/` 是給玩家看的地圖 Skill，可單獨使用，也可搭配任何主題。GM 依目前進度產生一個 HTML 檔，用瀏覽器開啟即可縮放、拖曳、點地點看說明，並依階段篩選路線。
+
+1. 把整個 `interactive_map/` 資料夾提供給 GM；不能上傳 `.html` 的平台改用內容相同的 `map-template.txt`。
+2. 請 GM 依目前劇情製作地圖。地圖只畫已揭曉的內容，未探索的區域以迷霧遮住。
+3. 之後 GM 會在抵達新地點等時機詢問是否更新，玩家同意才會更新，以節省額度。
+
+目前為 v0.3.1，版本號與本專案分開計算。Gemini 與 Claude 已由作者以 v0.3.0 實測通過，**ChatGPT 尚未測試**。設計說明見 [interactive_map/README.md](interactive_map/README.md)，測試紀錄見 [Trial Results](Trial%20Results/)。
+
 ### 實驗：偽隨機判定（Tethered Dice）
 
 `TetheredDice-rules/` 是 rules 玩法的實驗版，目前仍在測試，**只提供怪獸產地**。用法與 rules 相同，上傳到 NotebookLM 這類不具備工具的 AI 介面。
@@ -209,7 +230,7 @@ Claude 的「專案」也可以使用 Skill 版，有兩種方式：
 - **能力三項**：武將（武力＋統率）、謀士（智謀＋政務）、英雄（辭令＋名聲）。英雄不論善惡。
 - **勢力好感度**：各勢力對玩家的態度分七級，與個人交情分開記錄。
 - **存檔**：人物誌（以勢力分檔）、年表、PC誌，只記錄已登場與已發生的內容。
-- 目前提供 `rules/ThreeKingdoms_TRPG_rules/` 與 Skill（`skills/threekingdoms_trpg_gm/`），尚未提供 chub 版本。
+- 目前提供 `rules/ThreeKingdoms_TRPG_rules/` 與 Skill（`skills/threekingdoms_trpg_gm/`），尚未提供 chub 版本。目前只試玩過開局角色卡，正式劇情與存檔尚未長時間試玩。
 
 ---
 
@@ -262,7 +283,8 @@ python .ai/scripts/tokens.py           # chub/ 逐欄位、逐條目的 Token �
 - 修改規則：只改 `rules/` 底下的 Markdown（`Hogwarts_TRPG_rules/`、`general_TRPG_rules/` 為唯讀來源，需作者同意後才修改），再執行 `build.py`。
 - 修改工具使用規則：直接編輯 `skills/*/SKILL.md` 中 `<!-- gmoire:end -->` 之後的手寫區段，`build.py` 不會覆蓋。
 - 修改擲骰腳本或隨機協定：只改 `.ai/skill-tools/`，`build.py` 會複製到每個 Skill 的 `scripts/` 與 `references/`。
-- 升版：修改根目錄的 `VERSION` 與 `CHANGELOG.md`，再執行 `build.py`，版本號會同步寫入角色卡、Lorebook 與 SKILL.md。
+- 升版：修改根目錄的 `VERSION` 與 `CHANGELOG.md`，再執行 `build.py`，版本號會同步寫入角色卡、Lorebook 與 `skills/*/SKILL.md`。
+- 修改互動地圖：直接編輯 `interactive_map/`，`map-template.html` 與 `.txt` 要一起改；版本號寫在它自己的 `SKILL.md`，不由 `build.py` 管理。
 
 ---
 
