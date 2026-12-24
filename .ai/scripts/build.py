@@ -36,6 +36,10 @@ FB = RULES / "FantasticBeasts_TRPG_rules"
 SRC_FB_MAIN = FB / "怪獸產地-主規則.md"
 SRC_FB_OPEN = FB / "怪獸產地-開局角卡.md"
 SRC_FB_DB = FB / "怪獸產地-檢索資料庫.md"
+TK = RULES / "ThreeKingdoms_TRPG_rules"
+SRC_TK_MAIN = TK / "三國-主規則.md"
+SRC_TK_OPEN = TK / "三國-開局角卡.md"
+SRC_TK_SAVE = TK / "三國-存檔範本.md"
 # 偽隨機判定（Tethered Dice）實驗版規則，與 rules/ 同層級（TetheredDice-rules/ 下以怪獸產地為子資料夾）
 EXPERIMENT_DIR = ROOT / "TetheredDice-rules" / "fantasticbeasts_trpg_gm"
 # Skill 共用的工具與協定（單一來源，會複製到每個 Skill 的 scripts/ 與 references/）
@@ -680,12 +684,14 @@ SKILL_DIRS = {
     "general": ROOT / "skills" / "general_trpg_gm",
     "hogwarts": ROOT / "skills" / "hogwarts_trpg_gm",
     "fantasticbeasts": ROOT / "skills" / "fantasticbeasts_trpg_gm",
+    "threekingdoms": ROOT / "skills" / "threekingdoms_trpg_gm",
 }
 SKILL_REFERENCES = [
     (SKILL_DIRS["hogwarts"] / "references" / "檢索資料庫1991.md", SRC_HOG_DB["1991"]),
     (SKILL_DIRS["hogwarts"] / "references" / "檢索資料庫1890.md", SRC_HOG_DB["1890"]),
     (SKILL_DIRS["hogwarts"] / "references" / "c821118擴充資料庫.md", SRC_HOG_EXT),
     (SKILL_DIRS["fantasticbeasts"] / "references" / "檢索資料庫.md", SRC_FB_DB),
+    (SKILL_DIRS["threekingdoms"] / "references" / "存檔範本.md", SRC_TK_SAVE),
 ]
 
 # 「擲骰結果回報」只有 Skill 版有工具可談，來源（rules/）是唯讀且不含工具細節，所以只在轉成 Skill 時加入。
@@ -721,6 +727,15 @@ def skill_card(src, label, numbered):
     else:
         pairs.append((_RULES_END, _RULES_END + "\n- 【擲骰回報】：" + REPORT_RULE_TEXT))
     return adapt(text, pairs, label)
+
+
+def threekingdoms_skill_card():
+    """三國開局角卡的欄位格式與其他主題不同，擲骰回報的欄位與規則另外插入。"""
+    text = read_text(SRC_TK_OPEN)
+    field_line = next(l for l in text.split("\n") if l.startswith("* 判定方式："))
+    rule = "判定方式確認後，GM不得更改。"
+    return adapt(text, [(field_line, field_line + "\n* " + REPORT_FIELD_TEXT),
+                        (rule, rule + REPORT_RULE_TEXT)], "skill:threekingdoms_trpg_gm")
 
 
 SKILL_CARDS = [
@@ -772,6 +787,7 @@ def generate():
         out[dest] = read_text(src)
     for dest, src, numbered in SKILL_CARDS:
         out[dest] = skill_card(src, f"skill:{dest.parent.parent.name}", numbered)
+    out[SKILL_DIRS["threekingdoms"] / "references" / "開局角卡.md"] = threekingdoms_skill_card()
     for skill_dir in SKILL_DIRS.values():
         out[skill_dir / "SKILL.md"] = sync_skill(skill_dir / "SKILL.md")
     return out

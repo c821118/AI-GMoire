@@ -41,7 +41,7 @@ AI-GMoire/
 │   │   └── 怪獸產地-檢索資料庫.md      ← 時間線、勢力、職業、咒語、生物、人物資料
 │   └── ThreeKingdoms_TRPG_rules/     ← 三國 TRPG 規則（以通用版為基底，不附檢索資料庫）
 │       ├── 三國-主規則.md              ← 大勢與命運、勢力好感度、三項能力與判定、存檔規則
-│       ├── 三國-開局角卡.md            ← 以詰問玩家的期待協助創角
+│       ├── 三國-開局角卡.md            ← 一輪詰問，推出一個時代人物再與玩家討論
 │       └── 三國-存檔範本.md            ← 人物誌（以勢力分檔）、年表、PC誌的格式
 │
 ├── skills/                          ← [玩法三｜skills] 適用於可載入 AI Skill 的 AI agent（唯一附有擲骰工具）
@@ -56,11 +56,16 @@ AI-GMoire/
 │   │       ├── 檢索資料庫1890.md
 │   │       ├── 開局角卡.md
 │   │       └── c821118擴充資料庫.md
-│   └── fantasticbeasts_trpg_gm/
-│       ├── SKILL.md                 ← 怪獸產地 Skill 主檔案（含選用的工具使用規則）
+│   ├── fantasticbeasts_trpg_gm/
+│   │   ├── SKILL.md                 ← 怪獸產地 Skill 主檔案（含選用的工具使用規則）
+│   │   └── references/
+│   │       ├── 檢索資料庫.md
+│   │       └── 開局角卡.md
+│   └── threekingdoms_trpg_gm/
+│       ├── SKILL.md                 ← 三國 Skill 主檔案（含啟動流程、判定指令與存檔規則）
 │       └── references/
-│           ├── 檢索資料庫.md
-│           └── 開局角卡.md
+│           ├── 開局角卡.md
+│           └── 存檔範本.md
 │   （每個 Skill 另有 scripts/roll.py 與 references/隨機與判定協定.md，由 .ai/skill-tools/ 複製而來）
 │
 ├── chub/                            ← [玩法二｜chub] Character Card 與 Lorebook，適用 SillyTavern 與 Chub.ai（無擲骰機制）
@@ -111,7 +116,7 @@ AI-GMoire/
 
 ### 玩法一：rules（NotebookLM 這類上傳檔案的 AI 介面）
 
-1. 選擇一個主題資料夾：`rules/Hogwarts_TRPG_rules/`（霍格華茲）、`rules/FantasticBeasts_TRPG_rules/`（怪獸產地）、`rules/ThreeKingdoms_TRPG_rules/`（三國，目前僅提供 rules 玩法）或 `rules/general_TRPG_rules/`（通用）。
+1. 選擇一個主題資料夾：`rules/Hogwarts_TRPG_rules/`（霍格華茲）、`rules/FantasticBeasts_TRPG_rules/`（怪獸產地）、`rules/ThreeKingdoms_TRPG_rules/`（三國）或 `rules/general_TRPG_rules/`（通用）。
 2. 將資料夾中的所有 `.md` 檔案作為來源上傳，推薦使用 NotebookLM，即可開始遊玩。這是最早的使用方式，規則已經過測試並穩定運行。
 
 這些平台沒有工具，因此規則中**不使用機率**，判定一律依能力與難度直接決定結果。空白角色卡中的「隨機與判定方式」欄位，「工具擲骰」選項在這個玩法無法使用（沒有工具），請選預設的確定性判定，或自行擲骰後回報。
@@ -144,7 +149,7 @@ chub 版本不含任何擲骰機制。之後會另外補充 SillyTavern 的 Pres
 
 ### 玩法三：skills（可載入 Skill 的 AI agent）
 
-載入 `skills/` 底下任一主題（`hogwarts_trpg_gm`、`fantasticbeasts_trpg_gm`、`general_trpg_gm`），AI agent 將自動啟用 GM 模式。
+載入 `skills/` 底下任一主題（`hogwarts_trpg_gm`、`fantasticbeasts_trpg_gm`、`threekingdoms_trpg_gm`、`general_trpg_gm`），AI agent 將自動啟用 GM 模式。
 
 Skill 內另附**選用的工具使用規則**：若 AI agent 能使用工具，GM 可以用真實隨機來源擲骰與判定、
 以 `gm_notes.md` 記錄後台資訊、以 `saves/` 存檔與讀檔。**擲骰工具只在 Skill 版提供。**
@@ -192,6 +197,19 @@ Claude 的「專案」也可以使用 Skill 版，有兩種方式：
 - **主線是與葛林戴華德集團的交錯碰撞**：第一回合 GM 必須依職業編造初次衝突；原作事件為「主線錨點」，PC 與原作角色交會而不取代。
 - **黑魔法**不可當作魔法專業，開局職業不得為黑巫師；除德姆蘭學院畢業生外，最早五年級之後才能接觸黑魔法。
 - 已提供三種玩法：`rules/FantasticBeasts_TRPG_rules/`、角色卡與世界書（`chub/fantasticbeasts_gm.json`、`chub/lorebooks/fantasticbeasts_lorebook.json`）、Skill（`skills/fantasticbeasts_trpg_gm/`）。譯名與細節已逐項核對，仍標示「待核」者（中國與巴西魔法部的所在地、雯達・羅西兒的出身、艾瑪・杜加的中譯）尚無官方或台灣正式來源可確認。
+
+---
+
+## 三國 TRPG 規則
+
+以通用版為基底，《三國演義》為主、正史補充。AI 對三國已有豐富知識，因此不附檢索資料庫，改以存檔記住這一局發生過的事。
+
+- **扮演一個時代中人**：開局一輪問完八題，從鄉里家門、亂世經歷、恩義與信念推出一個角色，再與玩家討論修改。
+- **大勢不變，人的命運可改**：赤壁、三國鼎立等結果依原作發生，關羽等人的生死則可因玩家而改變。
+- **能力三項**：武將（武力＋統率）、謀士（智謀＋政務）、英雄（辭令＋名聲）。英雄不論善惡。
+- **勢力好感度**：各勢力對玩家的態度分七級，與個人交情分開記錄。
+- **存檔**：人物誌（以勢力分檔）、年表、PC誌，只記錄已登場與已發生的內容。
+- 目前提供 `rules/ThreeKingdoms_TRPG_rules/` 與 Skill（`skills/threekingdoms_trpg_gm/`），尚未提供 chub 版本。
 
 ---
 
