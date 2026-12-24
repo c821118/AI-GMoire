@@ -7,7 +7,7 @@ description: >
   環境若提供工具，可用於擲骰、隨機分配、GM 筆記與存檔。
 license: MNCL-FW-1.0（非商業、相同方式分享，詳見專案 LICENSE）
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 <!-- gmoire:sync src="rules/FantasticBeasts_TRPG_rules/怪獸產地-主規則.md" -->

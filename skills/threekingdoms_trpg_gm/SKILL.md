@@ -6,7 +6,7 @@ description: >
   環境若提供工具，可用於擲骰，並將人物誌、年表與 PC誌寫入存檔。
 license: MNCL-FW-1.0（非商業、相同方式分享，詳見專案 LICENSE）
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 <!-- gmoire:sync src="rules/ThreeKingdoms_TRPG_rules/三國-主規則.md" -->
