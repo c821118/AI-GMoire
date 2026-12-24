@@ -187,7 +187,7 @@ Claude 的「專案」也可以使用 Skill 版，有兩種方式：
 - **血統與家庭不影響玩家**，基礎資產由職業決定；唯一例外是姓氏屬神聖二十八姓時，英歐社交場合的初遇好感度略高。
 - **主線是與葛林戴華德集團的交錯碰撞**：第一回合 GM 必須依職業編造初次衝突；原作事件為「主線錨點」，PC 與原作角色交會而不取代。
 - **黑魔法**不可當作魔法專業，開局職業不得為黑巫師；除德姆蘭學院畢業生外，最早五年級之後才能接觸黑魔法。
-- 已提供三種玩法：`rules/FantasticBeasts_TRPG_rules/`、角色卡與世界書（`chub/fantasticbeasts_gm.json`、`chub/lorebooks/fantasticbeasts_lorebook.json`）、Skill（`skills/fantasticbeasts_trpg_gm/`）。標示「待核」的譯名與細節尚未逐項核對。
+- 已提供三種玩法：`rules/FantasticBeasts_TRPG_rules/`、角色卡與世界書（`chub/fantasticbeasts_gm.json`、`chub/lorebooks/fantasticbeasts_lorebook.json`）、Skill（`skills/fantasticbeasts_trpg_gm/`）。譯名與細節已逐項核對，仍標示「待核」者（中國與巴西魔法部的所在地、雯達・羅西兒的出身、艾瑪・杜加的中譯）尚無官方或台灣正式來源可確認。
 
 ---
 
