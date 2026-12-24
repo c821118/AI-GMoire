@@ -192,7 +192,7 @@ body{background:var(--fog);color:var(--ink);font:14px var(--font-body);overflow:
 /* ==========================================================================
    DATA-START ── 更新地圖時只改這一段。一個項目一行，新項目加在各陣列最後面。
    座標：x 向右、y 向下，單位為「世界座標」，全圖寬約 900～1200。
-   下面是示範資料（虛構的「霧原谷地」），建立真正的地圖時必須全部換掉。
+   範本附的是示範資料，建立真正的地圖時，MAP 的內容必須全部換掉。
    ========================================================================== */
 const MAP={
 meta:{
@@ -300,6 +300,7 @@ const nearest=(arr,p)=>{let bi=0,bd=1e18;arr.forEach((q,i)=>{const d=(q[0]-p[0])
 function distSeg(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L));return Math.hypot(x-(a[0]+t*dx),y-(a[1]+t*dy))}
 
 /* ---------- 資料整理 ---------- */
+const chOf=o=>[].concat(o.ch==null?[]:o.ch).map(String); // 階段 id 一律當字串比對
 const byId={};PLS.forEach(p=>{if(byId[p.id])warn("重複的地點 id",p.id);byId[p.id]=p});
 const pos=r=>typeof r==="string"?(byId[r]?[byId[r].x,byId[r].y]:(warn("找不到地點",r),null)):r;
 const RIV={};TERR.forEach(t=>{if(t.k==="river"&&t.id)RIV[t.id]=t.pts});
@@ -313,8 +314,8 @@ const RT=RTS.map(r=>{
     pts=r.along?along(r.along,a,b):[a,...(r.via||[]).map(pos),b]}
   else pts=(r.pts||[]).map(pos);
   pts=pts.filter(Boolean);
-  return pts.length>1?{...r,pts,ch:[].concat(r.ch==null?[]:r.ch)}:null}).filter(Boolean);
-PLS.forEach(p=>{p.ch=[].concat(p.ch==null?[]:p.ch)});
+  return pts.length>1?{...r,pts,ch:chOf(r)}:null}).filter(Boolean);
+PLS.forEach(p=>{p.ch=chOf(p)});LBS.forEach(g=>{if(g.ch!=null)g.ch=chOf(g)});
 
 /* ---------- 地圖範圍、方格、比例尺 ---------- */
 const allPts=[];PLS.forEach(p=>allPts.push([p.x,p.y]));RT.forEach(r=>allPts.push(...r.pts));
@@ -360,15 +361,16 @@ TERR.map((t,i)=>[t,i]).sort((a,b)=>(LAYER[a[0].k]||0)-(LAYER[b[0].k]||0)||a[1]-b
 });
 
 /* ---------- 路線與迷霧（迷霧只會依「已列出的路線與地點」揭開） ---------- */
+const dimG=el("g",{},revealG),litG=el("g",{},revealG); // 淡揭開（遠望、耳聞、擬往）在下、全揭開在上，重疊時以全揭開為準
 const MODE={solid:"",dash:"dash",dot:"dot",plan:"plan"};
 const rtEls=RT.map(r=>{const d=smooth(r.pts);
   const e=el("path",{d,class:"rt "+(MODE[r.m]||""),...NSS},routesG);
-  el("path",{d,fill:"none",stroke:r.m==="plan"?"#7a7a7a":"#fff","stroke-width":(r.m==="plan"?46:62)*RK,"stroke-linecap":"round","stroke-linejoin":"round"},revealG);
+  el("path",{d,fill:"none",stroke:r.m==="plan"?"#7a7a7a":"#fff","stroke-width":(r.m==="plan"?46:62)*RK,"stroke-linecap":"round","stroke-linejoin":"round"},r.m==="plan"?dimG:litG);
   return e});
 PLS.forEach(p=>{if(p.t==="edge")return;
   const r=p.r||({h:34,p:40})[p.s]||44;
-  el("circle",{cx:p.x,cy:p.y,r:r*RK,fill:p.s==="h"?"#6e6e6e":p.s==="p"?"#8a8a8a":"#fff"},revealG)});
-(M.seen||[]).forEach(a=>el("circle",{cx:a.x,cy:a.y,r:(a.r||40)*RK,fill:a.g||"#9a9a9a"},revealG)); // 選填：遠望到的範圍
+  el("circle",{cx:p.x,cy:p.y,r:r*RK,fill:p.s==="h"?"#6e6e6e":p.s==="p"?"#8a8a8a":"#fff"},p.s==="h"||p.s==="p"?dimG:litG)});
+(M.seen||[]).forEach(a=>el("circle",{cx:a.x,cy:a.y,r:(a.r||40)*RK,fill:a.g||"#9a9a9a"},dimG)); // 選填：遠望到的範圍
 
 /* ---------- 文字標籤 ---------- */
 const geoEls=LBS.map(g=>{const e=el("text",{class:"lbl "+(g.cls||"geo"),"text-anchor":"middle","dominant-baseline":"central"},overlay);e.textContent=g.t;return{g,e}});
@@ -392,7 +394,7 @@ const markEls=[...PLS].sort((a,b)=>ORDER(a)-ORDER(b)).map(p=>{
 const svg=$("map");let VW=0,VH=0;
 const view={k:1,tx:0,ty:0};
 const KMIN=.15,KMAX=40;
-let filter=0; // 0＝全程
+let filter=""; // 空字串＝全程，其餘為階段 id
 const topInset=()=>document.querySelector(".top").getBoundingClientRect().bottom+8;
 const bottomInset=()=>{const c=$("card");return(!c.hidden&&innerWidth<=640)?c.getBoundingClientRect().height:0};
 function apply(){
@@ -409,12 +411,13 @@ function apply(){
     $("scaleBar").style.width=(v*SC*k).toFixed(0)+"px";$("scaleTxt").textContent=v+u}
 }
 function resize(){const r=svg.getBoundingClientRect();VW=r.width;VH=r.height;svg.setAttribute("viewBox",`0 0 ${VW} ${VH}`);apply()}
-function target(b,minSize){
+const leftInset=()=>innerWidth>640&&!$("legendB").hidden?document.querySelector(".foot").getBoundingClientRect().right:0; // 桌面圖例展開時避開它
+function target(b,minSize,side){
   let[x0,y0,x1,y1]=b;const ms=minSize||30;
   if(x1-x0<ms){const c=(x0+x1)/2;x0=c-ms/2;x1=c+ms/2}if(y1-y0<ms){const c=(y0+y1)/2;y0=c-ms/2;y1=c+ms/2}
-  const top=topInset(),bot=Math.max(70,bottomInset()+20),pad=24,aw=VW-pad*2,ah=VH-top-bot;
+  const top=topInset(),bot=Math.max(70,bottomInset()+20),pad=side||24,left=leftInset(),aw=VW-left-pad*2,ah=VH-top-bot;
   const k=Math.max(KMIN,Math.min(KMAX,Math.min(aw/(x1-x0),ah/(y1-y0))));
-  return{k,tx:VW/2-(x0+x1)/2*k,ty:top+ah/2-(y0+y1)/2*k}}
+  return{k,tx:left+(VW-left)/2-(x0+x1)/2*k,ty:top+ah/2-(y0+y1)/2*k}}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let anim=0;
 function animateTo(t){
@@ -432,10 +435,15 @@ const scaled=f=>{const k=Math.max(KMIN,Math.min(KMAX,view.k*f)),r=k/view.k,cx=VW
 const fitAll=()=>animateTo(target(BB));
 
 /* ---------- 拖曳、捏合、滾輪、鍵盤 ---------- */
+const nearestMk=(m,x,y)=>{ // 點擊範圍重疊時，選圓心離手指最近的地點
+  const r=svg.getBoundingClientRect();let best=m,bd=18*18;
+  markEls.forEach(({p,g})=>{if(g.style.display==="none")return;
+    const d=(p.x*view.k+view.tx-(x-r.left))**2+(p.y*view.k+view.ty-(y-r.top))**2;if(d<bd){bd=d;best=g}});
+  return best};
 const ptrs=new Map();let downInfo=null,pinch=null;
 svg.addEventListener("pointerdown",e=>{
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelAnimationFrame(anim);
-  if(ptrs.size===1){const m=e.target.closest&&e.target.closest(".mk");downInfo={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty,mk:m,moved:false}}
+  if(ptrs.size===1){let m=e.target.closest&&e.target.closest(".mk");if(m)m=nearestMk(m,e.clientX,e.clientY);downInfo={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty,mk:m,moved:false}}
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,tx:view.tx,ty:view.ty};if(downInfo)downInfo.moved=true}
   svg.classList.add("dragging")});
 addEventListener("pointermove",e=>{
@@ -460,15 +468,15 @@ svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClien
   zoomAt(Math.exp(-(e.ctrlKey?e.deltaY*3:e.deltaY)*.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 svg.addEventListener("dblclick",e=>{const r=svg.getBoundingClientRect();if(!e.target.closest(".mk"))zoomAt(2,e.clientX-r.left,e.clientY-r.top)});
 svg.addEventListener("keydown",e=>{const m=e.target.closest&&e.target.closest(".mk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();select(m.dataset.id)}});
-$("zin").onclick=()=>animateTo(scaled(1.8));$("zout").onclick=()=>animateTo(scaled(1/1.8));$("zfit").onclick=()=>setFilter(0);
+$("zin").onclick=()=>animateTo(scaled(1.8));$("zout").onclick=()=>animateTo(scaled(1/1.8));$("zfit").onclick=()=>setFilter("");
 
 /* ---------- 階段篩選 ---------- */
 const chips=$("chips"),chById={};CHS.forEach(c=>chById[c.id]=c);
-const mkChip=(v,txt,cls)=>{const b=document.createElement("button");b.textContent=txt;b.dataset.v=v;if(cls)b.className=cls;b.setAttribute("aria-pressed",v===0);b.onclick=()=>setFilter(v);chips.appendChild(b)};
-if(CHS.length){mkChip(0,"全程");CHS.forEach(c=>mkChip(c.id,c.s||c.n,c.plan?"plan":""))}else chips.hidden=true;
+const mkChip=(v,txt,cls)=>{const b=document.createElement("button");b.textContent=txt;b.dataset.v=v;if(cls)b.className=cls;b.setAttribute("aria-pressed",v==="");b.onclick=()=>setFilter(v);chips.appendChild(b)};
+if(CHS.length){mkChip("","全程");CHS.forEach(c=>mkChip(String(c.id),c.s||c.n,c.plan?"plan":""))}else chips.hidden=true;
 function setFilter(v){
   filter=v;closeCard();
-  chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===String(v)));
+  chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   rtEls.forEach((e,i)=>{const on=RT[i].ch.includes(v);e.classList.toggle("dim",!!v&&!on);e.classList.toggle("hi",!!v&&on)});
   markEls.forEach(({p,g})=>g.classList.toggle("dim",!!v&&!p.ch.includes(v)));
   const c=chById[v];
@@ -479,7 +487,7 @@ function setFilter(v){
   if(c&&c.f)b=boxPts(c.f);
   else{const pts=[];RT.forEach(r=>{if(r.ch.includes(v))pts.push(...r.pts)});PLS.forEach(p=>{if(p.ch.includes(v)&&p.t!=="edge")pts.push([p.x,p.y])});b=pts.length?bboxOf(pts):BB;
     if(!pts.length)return fitAll()}
-  animateTo(target(Array.isArray(b[0])?bboxOf(b):b,c&&c.min))}
+  animateTo(target(Array.isArray(b[0])?bboxOf(b):b,c&&c.min,Math.min(110,VW*.24)))} // 兩側留給地點名稱
 
 /* ---------- 地點卡 ---------- */
 const card=$("card"),TAG={c:["今所在","c"],v:["已到訪","v"],h:["耳聞未至","h"],p:["擬往","p"]};
