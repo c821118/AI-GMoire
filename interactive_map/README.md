@@ -6,6 +6,7 @@
 interactive_map/
 ├── SKILL.md                      ← 規範：原則、流程、資料格式、不捏造規則
 ├── references/map-template.html  ← 固定的繪製引擎 + 一段資料區塊（GM 只改資料）
+├── references/map-template.txt   ← 與 .html 內容相同，供不能上傳 .html 的平台使用；修改時兩份要一起改
 └── references/icons.md           ← 圖示風格規格 + 66 個地點圖示庫（Tabler 風格線條圖示）
 ```
 
@@ -18,4 +19,4 @@ interactive_map/
 - 範本來源：`.ref/map-ref/琥珀行跡圖.html`（外觀與互動沿用，去掉故事專屬程式與外部字型）。
 
 ## 狀態
-v0.3.0：已用 Edge 無頭模式驗證桌面／手機版面、深色配色、階段篩選、地點卡片、最小資料與錯誤資料的容錯；**尚未在各 AI 平台（Claude／ChatGPT／Gemini）實測 GM 讀完 skill 後的輸出穩定度**。
+v0.3.1：Gemini 與 Claude 已由專案作者實測（v0.3.0），輸出穩定、通過；**ChatGPT 尚未測試**。v0.3.1 的修正另以 Chromium 驗證三種情境的建立與局部更新（桌面／手機、迷霧、階段篩選、地點卡片）。紀錄與測試步驟見專案的 `Trial Results/`。
