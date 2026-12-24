@@ -152,7 +152,8 @@ def check_coverage(cards, lores):
         if miss:
             err(f"通用角色卡缺少「{sname}」的 {len(miss)} 行，例如：{miss[0][:40]}")
     for skill, srcs in (("general_trpg_gm", [build.SRC_GEN_MAIN]), ("hogwarts_trpg_gm", [build.SRC_HOG_MAIN]),
-                        ("fantasticbeasts_trpg_gm", [build.SRC_FB_MAIN])):
+                        ("fantasticbeasts_trpg_gm", [build.SRC_FB_MAIN]),
+                        ("threekingdoms_trpg_gm", [build.SRC_TK_MAIN])):
         text = read_text(ROOT / "skills" / skill / "SKILL.md")
         for src in srcs:
             miss = [l for l in body_lines(read_text(src)) if l not in text]
@@ -226,7 +227,7 @@ def check_versions(cards, lores):
     for name, lore in lores.items():
         if f"v{ver}" not in lore.get("description", ""):
             err(f"Lorebook {name}: description 未標記 v{ver}")
-    for skill in ("general_trpg_gm", "hogwarts_trpg_gm", "fantasticbeasts_trpg_gm"):
+    for skill in ("general_trpg_gm", "hogwarts_trpg_gm", "fantasticbeasts_trpg_gm", "threekingdoms_trpg_gm"):
         text = read_text(ROOT / "skills" / skill / "SKILL.md")
         m = re.search(r'(?m)^  version: "([^"]*)"', text)
         if not m or m.group(1) != ver:
@@ -344,7 +345,7 @@ def check_roll_tool():
         if "勉強成功" in read_text(path):
             err(f"{path.relative_to(ROOT).as_posix()} 仍有舊用語「勉強成功」，應為「部分成功」")
     if len(errors) == start:
-        ok("三個 Skill 的 roll.py 皆可執行，等級邊界與 alloc 結果符合限制")
+        ok(f"{len(build.SKILL_DIRS)} 個 Skill 的 roll.py 皆可執行，等級邊界與 alloc 結果符合限制")
 
 
 def tokens_of(text):
