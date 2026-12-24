@@ -734,8 +734,12 @@ def threekingdoms_skill_card():
     text = read_text(SRC_TK_OPEN)
     field_line = next(l for l in text.split("\n") if l.startswith("* 判定方式："))
     rule = "判定方式確認後，GM不得更改。"
+    # 三國的工具擲骰以成功門檻作為難度，不加修正值
+    report_rule = REPORT_RULE_TEXT.replace("公式計算（骰值加修正值對照難度）", "骰值對照成功門檻（不加修正值）")
+    if report_rule == REPORT_RULE_TEXT:
+        raise ValueError("REPORT_RULE_TEXT 已改寫，請更新三國的擲骰回報規則")
     return adapt(text, [(field_line, field_line + "\n* " + REPORT_FIELD_TEXT),
-                        (rule, rule + REPORT_RULE_TEXT)], "skill:threekingdoms_trpg_gm")
+                        (rule, rule + report_rule)], "skill:threekingdoms_trpg_gm")
 
 
 SKILL_CARDS = [
